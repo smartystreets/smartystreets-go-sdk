@@ -74,6 +74,21 @@ func (f *LookupSerializationFixture) TestFeatures() {
 	f.So(f.query.Get("features"), should.Equal, "occupant-use,geocode-classification,geocode-precision-enhanced,smartykey")
 }
 
+func (f *LookupSerializationFixture) TestFeaturesSkipEmptyEntries() {
+	f.lookup.Features = []Feature{"", FeatureOccupantUse, "", FeatureSmartyKey, ""}
+
+	f.populate()
+
+	f.So(f.query, should.HaveLength, 1)
+	f.So(f.query.Get("features"), should.Equal, "occupant-use,smartykey")
+}
+
+func (f *LookupSerializationFixture) TestFeaturesAllEmptyOmitted() {
+	f.lookup.Features = []Feature{"", ""}
+	f.populate()
+	f.So(f.query, should.BeEmpty)
+}
+
 func (f *LookupSerializationFixture) TestLanguageBlank() {
 	f.lookup.Language = Language("")
 	f.populate()
