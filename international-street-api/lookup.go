@@ -43,13 +43,16 @@ func (l Language) normalized() Language {
 	return Language(strings.ToLower(string(l)))
 }
 
+// Feature is a value for the Lookup.Features input field, documented here:
+// https://smartystreets.com/docs/cloud/international-street-api#http-input-fields
+// Features may require a special plan that allows them to be used.
 type Feature string
 
 const (
-	FeatureOccupantUse              = Feature("occupant-use")
-	FeatureGeocodeClassification    = Feature("geocode-classification")
-	FeatureGeocodePrecisionEnhanced = Feature("geocode-precision-enhanced")
-	FeatureSmartyKey                = Feature("smartykey")
+	FeatureOccupantUse              = Feature("occupant-use")               // Returns the occupant_use metadata field.
+	FeatureGeocodeClassification    = Feature("geocode-classification")     // Returns the geocode_classification metadata field; requires Geocode to be true.
+	FeatureGeocodePrecisionEnhanced = Feature("geocode-precision-enhanced") // Enables the PostalCode value in geocode_precision (CAN and GBR only).
+	FeatureSmartyKey                = Feature("smartykey")                  // Returns the smarty_key metadata field; requires Geocode to be true.
 )
 
 // featuresValue renders the requested features as the comma-separated list
