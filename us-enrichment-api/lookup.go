@@ -5,6 +5,16 @@ import (
 	"encoding/json/v2"
 	"net/http"
 	"net/url"
+	"strings"
+)
+
+// Feature is a value for the Lookup.Features input field, documented here:
+// https://www.smarty.com/docs/cloud/us-address-enrichment-api#http-request-input-fields
+// Features may require a special plan that allows them to be used.
+type Feature string
+
+const (
+	FeatureFinancial = Feature("financial") // Returns the financial_history attribute; property dataset only.
 )
 
 type Lookup struct {
@@ -20,7 +30,7 @@ type Lookup struct {
 	ZIPCode      string
 	ETag         string
 	ResponseETag string
-	Features     string
+	Features     []Feature // Features lists the Feature values to request; see the Feature constants.
 }
 
 type enrichmentLookup interface {
@@ -486,9 +496,22 @@ func (l Lookup) populateZIPCode(query url.Values) {
 	}
 }
 
+// featuresValue renders the requested features as the comma-separated list
+// the API expects. Empty entries are skipped; no entries yields "" so
+// populateFeatures omits the parameter.
+func (l Lookup) featuresValue() string {
+	s := make([]string, 0, len(l.Features))
+	for _, f := range l.Features {
+		if f != "" {
+			s = append(s, string(f))
+		}
+	}
+	return strings.Join(s, ",")
+}
+
 func (l Lookup) populateFeatures(query url.Values) {
-	if len(l.Features) > 0 {
-		query.Set("features", l.Features)
+	if value := l.featuresValue(); len(value) > 0 {
+		query.Set("features", value)
 	}
 }
 
