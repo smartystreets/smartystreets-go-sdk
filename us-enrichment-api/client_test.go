@@ -560,9 +560,22 @@ func (f *ClientFixture) TestLookupFeaturesOmittedWhenEmpty() {
 	f.So(err, should.BeNil)
 	f.So(f.sender.request.URL.Query().Has("features"), should.BeFalse)
 
-	_, err = f.client.SendPropertyPrincipal(&Lookup{SmartyKey: "123", Features: []Feature{"", ""}})
+	_, err = f.client.SendPropertyPrincipal(&Lookup{SmartyKey: "123", Features: []Feature{"", "  "}})
 	f.So(err, should.BeNil)
 	f.So(f.sender.request.URL.Query().Has("features"), should.BeFalse)
+}
+
+func (f *ClientFixture) TestLookupFeaturesTrimWhitespace() {
+	f.sender.response = validPrincipalResponse
+	lookup := &Lookup{
+		SmartyKey: "123",
+		Features:  []Feature{" financial ", "\tother"},
+	}
+
+	_, err := f.client.SendPropertyPrincipal(lookup)
+
+	f.So(err, should.BeNil)
+	f.So(f.sender.request.URL.Query().Get("features"), should.Equal, "financial,other")
 }
 
 func (f *ClientFixture) TestLookupWithBusinessName() {
