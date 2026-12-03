@@ -84,9 +84,16 @@ func (f *LookupSerializationFixture) TestFeaturesSkipEmptyEntries() {
 }
 
 func (f *LookupSerializationFixture) TestFeaturesAllEmptyOmitted() {
-	f.lookup.Features = []Feature{"", ""}
+	f.lookup.Features = []Feature{"", "  "}
 	f.populate()
 	f.So(f.query, should.BeEmpty)
+}
+
+func (f *LookupSerializationFixture) TestFeaturesTrimWhitespace() {
+	f.lookup.Features = []Feature{" occupant-use ", "\tsmartykey"}
+	f.populate()
+	f.So(f.query, should.HaveLength, 1)
+	f.So(f.query.Get("features"), should.Equal, "occupant-use,smartykey")
 }
 
 func (f *LookupSerializationFixture) TestLanguageBlank() {

@@ -56,13 +56,13 @@ const (
 )
 
 // featuresValue renders the requested features as the comma-separated list
-// the API expects. Empty entries are skipped; no entries yields "" so populate
-// omits the parameter.
+// the API expects. Surrounding whitespace is trimmed from each entry and empty
+// entries are skipped; no entries yields "" so populate omits the parameter.
 func (l *Lookup) featuresValue() string {
 	s := make([]string, 0, len(l.Features))
 	for _, f := range l.Features {
-		if f != "" {
-			s = append(s, string(f))
+		if trimmed := strings.TrimSpace(string(f)); trimmed != "" {
+			s = append(s, trimmed)
 		}
 	}
 	return strings.Join(s, ",")
