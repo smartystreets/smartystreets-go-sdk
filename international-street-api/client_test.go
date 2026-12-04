@@ -86,7 +86,7 @@ func (f *ClientFixture) TestMixedCaseLanguage() {
 		"&locality=MESQUITA"+
 		"&postal_code=26557-700")
 	f.So(f.input.Results, should.Resemble, []*Candidate{
-		{RootLevel: RootLevel{Address1: "200 Rua Cascata"}}})
+		{Address1: "200 Rua Cascata"}})
 }
 
 func (f *ClientFixture) TestMixedCaseLanguageNotMutated() {
@@ -242,7 +242,8 @@ func (f *ClientFixture) TestFullJSONResponseDeserialization() {
 	  "geocode_precision": "Premise",
 	  "max_geocode_precision": "DeliveryPoint",
 	  "address_format": "thoroughfare, premise|dependent_locality|locality - administrative_area|postal_code",
-	  "occupant_use": "commercial"
+	  "occupant_use": "commercial",
+	  "smarty_key": "240767767"
 	},
     "analysis": {
 	  "verification_status": "Verified",
@@ -392,6 +393,7 @@ func (f *ClientFixture) TestFullJSONResponseDeserialization() {
 	f.So(metadata.MaxGeocodePrecision, should.Equal, "DeliveryPoint")
 	f.So(metadata.AddressFormat, should.Equal, "thoroughfare, premise|dependent_locality|locality - administrative_area|postal_code")
 	f.So(metadata.OccupantUse, should.Equal, "commercial")
+	f.So(metadata.SmartyKey, should.Equal, "240767767")
 	f.So(analysis.VerificationStatus, should.Equal, "Verified")
 	f.So(analysis.AddressPrecision, should.Equal, "Premise")
 	f.So(analysis.MaxAddressPrecision, should.Equal, "DeliveryPoint")

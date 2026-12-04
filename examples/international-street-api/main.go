@@ -24,7 +24,7 @@ func main() {
 
 	lookup := &street.Lookup{
 		InputID:            "ID-8675309", // Optional ID from your system
-		Geocode:            false,
+		Geocode:            true,         // Must be true when Features includes street.FeatureSmartyKey (see below)
 		Organization:       "John Doe",
 		Address1:           "Rua Padre Antonio D'Angelo 121",
 		Address2:           "Casa Verde",
@@ -32,6 +32,11 @@ func main() {
 		AdministrativeArea: "SP",
 		Country:            "Brazil",
 		PostalCode:         "02516-050",
+
+		// Optional; may require a special plan.
+		// The smartykey feature requires Geocode to be true. Without it the API rejects
+		// the request with "422 Unprocessable Entity: The smartykey feature requires geocode=true."
+		Features: []street.Feature{street.FeatureSmartyKey},
 	}
 
 	if err := client.SendLookupWithContext(context.Background(), lookup); err != nil {
@@ -52,6 +57,9 @@ func main() {
 		display(candidate.Address6)
 		display(candidate.Address7)
 		display(candidate.Address8)
+		if candidate.Metadata.SmartyKey != "" {
+			fmt.Printf("  SmartyKey: %s\n", candidate.Metadata.SmartyKey)
+		}
 		fmt.Println()
 	}
 

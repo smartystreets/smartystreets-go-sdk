@@ -13,7 +13,7 @@ type Lookup struct {
 	Country            string
 	Geocode            bool
 	Language           Language
-	Features           string
+	Features           []Feature
 	Freeform           string
 	Address1           string
 	Address2           string
@@ -43,6 +43,31 @@ func (l Language) normalized() Language {
 	return Language(strings.ToLower(string(l)))
 }
 
+// Feature is a value for the Lookup.Features input field, documented here:
+// https://smartystreets.com/docs/cloud/international-street-api#http-input-fields
+// Features may require a special plan that allows them to be used.
+type Feature string
+
+const (
+	FeatureOccupantUse              = Feature("occupant-use")               // Returns the occupant_use metadata field.
+	FeatureGeocodeClassification    = Feature("geocode-classification")     // Returns the geocode_classification metadata field; requires Geocode to be true.
+	FeatureGeocodePrecisionEnhanced = Feature("geocode-precision-enhanced") // Enables the PostalCode value in geocode_precision (CAN and GBR only).
+	FeatureSmartyKey                = Feature("smartykey")                  // Returns the smarty_key metadata field; requires Geocode to be true.
+)
+
+// featuresValue renders the requested features as the comma-separated list
+// the API expects. Surrounding whitespace is trimmed from each entry and empty
+// entries are skipped; no entries yields "" so populate omits the parameter.
+func (l *Lookup) featuresValue() string {
+	s := make([]string, 0, len(l.Features))
+	for _, f := range l.Features {
+		if trimmed := strings.TrimSpace(string(f)); trimmed != "" {
+			s = append(s, trimmed)
+		}
+	}
+	return strings.Join(s, ",")
+}
+
 /**************************************************************************/
 
 func (l *Lookup) populate(query url.Values) {
@@ -50,7 +75,7 @@ func (l *Lookup) populate(query url.Values) {
 	populate(query, "country", l.Country)
 	populate(query, "geocode", boolString(l.Geocode))
 	populate(query, "language", string(l.Language.normalized()))
-	populate(query, "features", l.Features)
+	populate(query, "features", l.featuresValue())
 	populate(query, "freeform", l.Freeform)
 	populate(query, "address1", l.Address1)
 	populate(query, "address2", l.Address2)
