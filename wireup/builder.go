@@ -55,7 +55,7 @@ func newClientBuilder() *clientBuilder {
 
 func initializeHeadersWithUserAgent() http.Header {
 	headers := make(http.Header)
-	headers.Add("User-Agent", fmt.Sprintf("smartystreets (sdk:go@%s)", sdk.VERSION))
+	headers.Add("User-Agent", fmt.Sprintf("smartystreets (sdk:go@%s)", sdk.Version()))
 	return headers
 }
 

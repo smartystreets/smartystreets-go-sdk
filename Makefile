@@ -1,7 +1,7 @@
 #!/usr/bin/make -f
 
 VERSION_FILE := version.go
-VERSION      := $(shell bumpit -p `git describe`)
+VERSION      ?= $(shell bumpit -p `git describe`)
 
 test: fmt clean
 	go test -short -cover -count=1 ./...

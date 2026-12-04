@@ -1,3 +1,3 @@
 package sdk
 
-const VERSION = "v2.0.2"
+const VERSION = "v2.3.0"
