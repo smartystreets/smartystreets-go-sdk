@@ -516,7 +516,7 @@ func (f *ClientFixture) TestLookupWithIncludeExcludeFeatures() {
 		SmartyKey: "123",
 		Include:   "field1,field2",
 		Exclude:   "field3",
-		Features:  "feature1",
+		Features:  []Feature{FeatureFinancial},
 	}
 
 	_, err := f.client.SendPropertyPrincipal(lookup)
@@ -524,7 +524,58 @@ func (f *ClientFixture) TestLookupWithIncludeExcludeFeatures() {
 	f.So(err, should.BeNil)
 	f.So(f.sender.request.URL.Query().Get("include"), should.Equal, "field1,field2")
 	f.So(f.sender.request.URL.Query().Get("exclude"), should.Equal, "field3")
-	f.So(f.sender.request.URL.Query().Get("features"), should.Equal, "feature1")
+	f.So(f.sender.request.URL.Query().Get("features"), should.Equal, "financial")
+}
+
+func (f *ClientFixture) TestLookupWithMultipleFeatures() {
+	f.sender.response = validPrincipalResponse
+	lookup := &Lookup{
+		SmartyKey: "123",
+		Features:  []Feature{FeatureFinancial, "other"},
+	}
+
+	_, err := f.client.SendPropertyPrincipal(lookup)
+
+	f.So(err, should.BeNil)
+	f.So(f.sender.request.URL.Query().Get("features"), should.Equal, "financial,other")
+}
+
+func (f *ClientFixture) TestLookupFeaturesSkipEmptyEntries() {
+	f.sender.response = validPrincipalResponse
+	lookup := &Lookup{
+		SmartyKey: "123",
+		Features:  []Feature{"", FeatureFinancial, ""},
+	}
+
+	_, err := f.client.SendPropertyPrincipal(lookup)
+
+	f.So(err, should.BeNil)
+	f.So(f.sender.request.URL.Query().Get("features"), should.Equal, "financial")
+}
+
+func (f *ClientFixture) TestLookupFeaturesOmittedWhenEmpty() {
+	f.sender.response = validPrincipalResponse
+
+	_, err := f.client.SendPropertyPrincipal(&Lookup{SmartyKey: "123"})
+	f.So(err, should.BeNil)
+	f.So(f.sender.request.URL.Query().Has("features"), should.BeFalse)
+
+	_, err = f.client.SendPropertyPrincipal(&Lookup{SmartyKey: "123", Features: []Feature{"", "  "}})
+	f.So(err, should.BeNil)
+	f.So(f.sender.request.URL.Query().Has("features"), should.BeFalse)
+}
+
+func (f *ClientFixture) TestLookupFeaturesTrimWhitespace() {
+	f.sender.response = validPrincipalResponse
+	lookup := &Lookup{
+		SmartyKey: "123",
+		Features:  []Feature{" financial ", "\tother"},
+	}
+
+	_, err := f.client.SendPropertyPrincipal(lookup)
+
+	f.So(err, should.BeNil)
+	f.So(f.sender.request.URL.Query().Get("features"), should.Equal, "financial,other")
 }
 
 func (f *ClientFixture) TestLookupWithBusinessName() {

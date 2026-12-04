@@ -29,7 +29,8 @@ func main() {
 		Include:   "",        // optional: only include these attributes in the returned data. e.g. "group_structural,sale_date"
 		Exclude:   "",        // optional: exclude attributes from the returned data
 		ETag:      "",        // optional: check if the record has been updated
-		Features:  "financial",
+		// optional: FeatureFinancial applies to the property dataset only and may require a plan
+		Features: []us_enrichment.Feature{us_enrichment.FeatureFinancial},
 	}
 
 	results, err := client.SendProperty(&lookup)
